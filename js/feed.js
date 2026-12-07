@@ -605,7 +605,7 @@ export function showMessage(title, body) {
   slot.replaceChildren(
     el("h1", { class: "card-title", id: "card-title" }, [title]),
     el("p", { class: "card-hook" }, [body]),
-    el("button", { type: "button", class: "btn-primary", id: "retry-load" }, ["Try again"]),
+    el("button", { type: "button", class: "btn-primary", id: "retry-load" }, ["Retry"]),
   );
 }
 

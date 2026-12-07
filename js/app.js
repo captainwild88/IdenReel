@@ -103,7 +103,33 @@ function route() {
   }
 }
 
+function markBooted() {
+  if (typeof window.__idenreelMarkBooted === "function") window.__idenreelMarkBooted();
+  else window.__idenreelBooted = true;
+}
+
+function showLoadError(detail) {
+  markBooted();
+  showPanel("feed");
+  showMessage(
+    "The ideas didn't load",
+    detail || "Check your connection and tap Retry. If this phone saved a copy while the site was down, Retry throws that copy away.",
+  );
+  const retry = document.getElementById("retry-load");
+  if (retry && !retry.dataset.bound) {
+    retry.dataset.bound = "yes";
+    retry.addEventListener("click", () => {
+      if (typeof window.__idenreelRecover === "function") window.__idenreelRecover();
+      else window.location.reload();
+    });
+  }
+}
+
 async function boot() {
+  const slow = window.setTimeout(() => {
+    if (!booted) showLoadError("This is taking too long. The saved copy on this phone may be out of date.");
+  }, 8000);
+  try {
   applyAppearance(getState());
   initViews();
   initSheets();
@@ -152,25 +178,26 @@ async function boot() {
     }
   });
 
-  try {
     const ideas = await loadIdeas();
     rememberIdeas(ideas);
     booted = true;
+    markBooted();
+    window.clearTimeout(slow);
     fillPreview(ideas);
     route();
     resumeIfVisible();
   } catch (error) {
-    showPanel("feed");
-    showMessage(
-      "The ideas didn't load",
-      "Check your connection and try again. If you've opened IdenReel once online, a saved copy should still open offline.",
-    );
-    const retry = document.getElementById("retry-load");
-    if (retry) retry.addEventListener("click", () => window.location.reload());
+    window.clearTimeout(slow);
+    const timedOut = error && (error.name === "AbortError" || /timeout|abort/i.test(String(error.message || "")));
+    showLoadError(timedOut
+      ? "The ideas took too long to arrive. Retry fetches a fresh copy and skips the saved one."
+      : "The ideas could not be read. Retry clears a saved copy from this phone and tries again.");
   }
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register(asset("sw.js"), { updateViaCache: "none" }).catch(() => {});
+    navigator.serviceWorker.register(asset("sw.js"), { updateViaCache: "none" })
+      .then((registration) => registration.update())
+      .catch(() => {});
   }
 }
 

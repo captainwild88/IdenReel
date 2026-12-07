@@ -87,7 +87,9 @@ const extra = listed.filter((file) => !shipped.includes(file));
 if (missing.length || extra.length) {
   throw new Error(`Service worker file list is out of date.\nMissing: ${missing.join(", ")}\nExtra: ${extra.join(", ")}`);
 }
-const hash = createHash("sha256").update(JSON.stringify(shipped)).digest("hex").slice(0, 10);
-const builtSw = sw.replace('const CACHE = "idenreel-v1";', `const CACHE = "idenreel-${hash}";`);
+const contentHash = createHash("sha256");
+for (const file of shipped) contentHash.update(await readFile(path.join(site, file)));
+const hash = contentHash.digest("hex").slice(0, 12);
+const builtSw = sw.replace('const CACHE = "idenreel-v2";', `const CACHE = "idenreel-v2-${hash}";`);
 await writeFile(path.join(site, "sw.js"), builtSw);
-console.log(`Built _site with ${ideas.length} ideas, cache idenreel-${hash}`);
+console.log(`Built _site with ${ideas.length} ideas, cache idenreel-v2-${hash}`);

@@ -112,6 +112,8 @@ This is not enforced on a server. Someone who clears the site data in their brow
 
 A service worker stores the app and every idea after the first online visit. Settings says whether that copy is on the device. Check it by opening the site once on wifi, then turning on airplane mode and reloading.
 
+The phone asks the network first for the page, the scripts, and the ideas, and only uses the saved copy if the network fails. If loading takes more than about eight seconds, the card says so and **Retry** clears the saved copy. That is there so a phone which opened the site while it was still a 404 does not stay stuck on "Loading ideas".
+
 ## Publish
 
 GitHub Actions builds the site and deploys it to GitHub Pages. The workflow is [`.github/workflows/pages.yml`](.github/workflows/pages.yml). The deploy job waits for the build job.

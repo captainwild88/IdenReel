@@ -4,12 +4,34 @@ let ideas = [];
 let byId = new Map();
 let bySlug = new Map();
 
-export async function loadIdeas() {
-  const response = await fetch(asset("data/ideas.json"), { cache: "no-cache" });
-  if (!response.ok) throw new Error(`Ideas failed to load (${response.status})`);
+function fetchWithTimeout(url, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(url, { cache: "default", signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+async function readIdeasResponse(response) {
+  const type = (response.headers.get("content-type") || "").toLowerCase();
+  if (!response.ok || !type.includes("json")) {
+    throw new Error(`Ideas response was not JSON (${response.status})`);
+  }
   const data = await response.json();
-  ideas = Array.isArray(data) ? data : data.ideas;
-  if (!Array.isArray(ideas)) throw new Error("Ideas file is not a list");
+  const list = Array.isArray(data) ? data : data.ideas;
+  if (!Array.isArray(list)) throw new Error("Ideas file is not a list");
+  return list;
+}
+
+export async function loadIdeas() {
+  const url = asset("data/ideas.json");
+  let list;
+  try {
+    list = await readIdeasResponse(await fetchWithTimeout(url, 8000));
+  } catch {
+    const fresh = new URL(url);
+    fresh.searchParams.set("idenreel-fresh", String(Date.now()));
+    list = await readIdeasResponse(await fetchWithTimeout(fresh.toString(), 8000));
+  }
+  ideas = list;
   byId = new Map(ideas.map((idea) => [idea.id, idea]));
   bySlug = new Map(ideas.map((idea) => [idea.slug, idea]));
   return ideas;
