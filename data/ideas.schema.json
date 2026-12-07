@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://captainwild88.github.io/IdenReel/data/ideas.schema.json",
+  "title": "IdenReel ideas",
+  "type": "object",
+  "required": ["ideas"],
+  "properties": {
+    "ideas": {
+      "type": "array",
+      "minItems": 80,
+      "items": {
+        "type": "object",
+        "required": ["id", "slug", "topic", "title", "hook", "readSeconds", "source", "explanation", "apply", "caveats", "idengap", "reflect"],
+        "properties": {
+          "id": { "type": "string" },
+          "slug": { "type": "string" },
+          "topic": {
+            "enum": ["habits", "mindset", "emotions", "relationships", "focus", "money", "persuasion", "self-control"]
+          },
+          "title": { "type": "string" },
+          "hook": { "type": "string", "description": "The 15 to 30 second card. About 50 to 80 words. Original paraphrase, no quotation." },
+          "readSeconds": { "type": "integer", "minimum": 15, "maximum": 30 },
+          "source": {
+            "type": "object",
+            "required": ["type", "title", "author", "year", "url"],
+            "properties": {
+              "type": { "enum": ["book", "talk", "podcast", "paper"] },
+              "title": { "type": "string" },
+              "author": { "type": "string" },
+              "year": { "type": "integer" },
+              "url": { "type": "string", "format": "uri" }
+            }
+          },
+          "explanation": { "type": "string" },
+          "apply": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+          "caveats": { "type": "string" },
+          "idengap": { "type": "string" },
+          "reflect": { "type": "string", "description": "Optional reflection prompt. Hidden unless quizzes are turned on in Settings." }
+        }
+      }
+    }
+  }
+}
